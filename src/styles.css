@@ -1,0 +1,21 @@
+:root {
+  color: #f5efe3;
+  background: #0f100d;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #0f100d;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 40px;
+}
