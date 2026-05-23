@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import mammoth from "mammoth";
 import pdf from "pdf-parse";
@@ -53,7 +54,7 @@ function normalizePath(input) {
 }
 
 function stableId(input) {
-  return `source-${Buffer.from(input).toString("base64url").slice(0, 36)}`;
+  return `source-${createHash("sha1").update(input).digest("hex").slice(0, 18)}`;
 }
 
 function compact(text, length = 520) {

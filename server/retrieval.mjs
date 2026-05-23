@@ -25,11 +25,33 @@ function chineseNgrams(text) {
   return grams;
 }
 
+const STOP_TOKENS = new Set([
+  "我想",
+  "想了",
+  "了解",
+  "解一",
+  "是谁",
+  "什么",
+  "怎么",
+  "如何",
+  "关系",
+  "有关",
+  "帮我",
+  "请生",
+  "生成",
+  "一段",
+  "分钟",
+  "介绍",
+  "资料"
+]);
+
 function tokens(input) {
   const text = normalize(input);
   const latin = text.match(/[a-z0-9_+-]{2,}/g) || [];
   const compactChinese = chineseNgrams(text);
-  return unique([...latin, ...compactChinese]).sort((a, b) => b.length - a.length);
+  return unique([...latin, ...compactChinese])
+    .filter((token) => !STOP_TOKENS.has(token))
+    .sort((a, b) => b.length - a.length);
 }
 
 function fieldText(values) {

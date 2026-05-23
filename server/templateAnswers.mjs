@@ -112,8 +112,11 @@ export function buildTemplateAnswer(query, context) {
     };
   }
 
-  const entriesById = new Map(context.entries.map((entry) => [entry.id, entry]));
-  const relatedEntryIds = Array.from(new Set(context.entries.map((entry) => entry.id)));
+  const entriesById = new Map((context.allEntries || context.entries).map((entry) => [entry.id, entry]));
+  const relationEntryIds = (primary.relations || []).map((relation) => relation.targetId);
+  const relatedEntryIds = Array.from(
+    new Set([...context.entries.map((entry) => entry.id), ...relationEntryIds])
+  );
   const sourceIds = Array.from(
     new Set([
       ...(primary.sources || []).map((source) => source.sourceId),

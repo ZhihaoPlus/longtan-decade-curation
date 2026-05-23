@@ -85,7 +85,7 @@ export async function answerQuestion(
     }
   }
 
-  return buildTemplateAnswer(cleanQuery, context);
+  return buildTemplateAnswer(cleanQuery, { ...context, allEntries: entries });
 }
 
 export function createApp() {
@@ -107,6 +107,23 @@ export function createApp() {
 
   app.get("/api/sources", async (_request, response) => {
     response.json({ sources: await loadSources() });
+  });
+
+  app.get("/api/source/raw", async (request, response) => {
+    const requestedPath = String(request.query.path || "");
+    const archiveRoot = path.resolve("资料");
+    const resolvedPath = path.resolve(requestedPath);
+
+    if (!resolvedPath.startsWith(`${archiveRoot}${path.sep}`) && resolvedPath !== archiveRoot) {
+      response.status(400).json({ error: "INVALID_SOURCE_PATH" });
+      return;
+    }
+
+    response.sendFile(resolvedPath, (error) => {
+      if (error && !response.headersSent) {
+        response.status(404).json({ error: "SOURCE_NOT_FOUND" });
+      }
+    });
   });
 
   app.post("/api/ask", async (request, response) => {
