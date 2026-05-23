@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, Clock3, Database, Network, Search } from "lucide-react";
 import { fetchSourceIndex } from "./api/askClient";
+import ImageLightbox, { type LightboxImage } from "./components/ImageLightbox";
 import SourceViewer from "./components/SourceViewer";
 import type { SourceIndexRecord } from "./data/types";
 import { wikiEntries } from "./data/wikiEntries";
@@ -41,6 +42,7 @@ export default function App() {
   const [selectedEntryId, setSelectedEntryId] = useState(wikiEntries[0]?.id);
   const [sources, setSources] = useState<SourceIndexRecord[]>([]);
   const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<LightboxImage | null>(null);
 
   useEffect(() => {
     void fetchSourceIndex().then(setSources).catch(() => setSources([]));
@@ -67,8 +69,8 @@ export default function App() {
     <div className="app-shell">
       <header className="app-header">
         <div className="brand-lockup">
-          <span>龙潭活档案</span>
-          <small>Longtan Living Archive</small>
+          <span>龙潭拾年策展</span>
+          <small>Longtan Decade Curation</small>
         </div>
         <nav className="app-nav" aria-label="主导航">
           {NAV_ITEMS.map((item) => {
@@ -95,6 +97,7 @@ export default function App() {
             sourcesById={sourcesById}
             onSourceSelect={setSelectedSourceId}
             onEntrySelect={selectEntry}
+            onImageOpen={setSelectedImage}
           />
         )}
         {activeView === "overview" && (
@@ -103,6 +106,7 @@ export default function App() {
             sourceCount={sources.length}
             selectedId={selectedEntryId}
             onEntrySelect={selectEntry}
+            onImageOpen={setSelectedImage}
           />
         )}
         {activeView === "wiki" && (
@@ -111,6 +115,7 @@ export default function App() {
             selectedId={selectedEntryId}
             onEntrySelect={selectEntry}
             onSourceSelect={setSelectedSourceId}
+            onImageOpen={setSelectedImage}
           />
         )}
         {activeView === "timeline" && <TimelineView entries={wikiEntries} onEntrySelect={selectEntry} />}
@@ -118,6 +123,7 @@ export default function App() {
       </main>
 
       <SourceViewer source={selectedSource} onClose={() => setSelectedSourceId(null)} />
+      <ImageLightbox image={selectedImage} onClose={() => setSelectedImage(null)} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerQuestion, createApp } from "../server/server.mjs";
+import { answerQuestion, createApp, sanitizeAiAnswer } from "../server/server.mjs";
 
 const entries = [
   {
@@ -44,6 +44,16 @@ describe("ask api core", () => {
     });
     expect(result.mode).toBe("template");
     expect(result.answerTitle).toContain("王青");
+  });
+
+  it("cleans AI prose before it is shown to visitors", () => {
+    const dirtyAnswer =
+      "根据档案资料，曾伟是艺术家。**主要创作领域：**诗歌与绘画。图片：/assets/archive/zengwei-1.jpg source-one-hundred-portraits textPreview 片段。";
+
+    const cleanAnswer = sanitizeAiAnswer(dirtyAnswer);
+
+    expect(cleanAnswer).toContain("曾伟是艺术家");
+    expect(cleanAnswer).not.toMatch(/\*\*|\/assets\/|source-[a-z0-9-]+|textPreview/i);
   });
 
   it("exposes an express app with health route", async () => {

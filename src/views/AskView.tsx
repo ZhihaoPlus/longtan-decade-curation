@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { askLongtan, fetchApiHealth, type ApiHealth } from "../api/askClient";
 import ResultCard from "../components/ResultCard";
-import { demoQuestions } from "../data/demoQuestions";
 import type { AskLongtanResult, SourceIndexRecord, WikiEntry } from "../data/types";
 
 interface AskViewProps {
@@ -10,10 +9,11 @@ interface AskViewProps {
   sourcesById: Record<string, SourceIndexRecord>;
   onSourceSelect: (sourceId: string) => void;
   onEntrySelect: (entryId: string) => void;
+  onImageOpen: (image: { src: string; alt: string }) => void;
 }
 
-export default function AskView({ entriesById, sourcesById, onSourceSelect, onEntrySelect }: AskViewProps) {
-  const [query, setQuery] = useState("我想了解曾伟");
+export default function AskView({ entriesById, sourcesById, onSourceSelect, onEntrySelect, onImageOpen }: AskViewProps) {
+  const [query, setQuery] = useState("");
   const [result, setResult] = useState<AskLongtanResult | null>(null);
   const [health, setHealth] = useState<ApiHealth | null>(null);
   const [useAi, setUseAi] = useState(false);
@@ -53,7 +53,6 @@ export default function AskView({ entriesById, sourcesById, onSourceSelect, onEn
             {health?.mode === "ai-ready" ? "AI 已连接" : "模板模式"}
           </span>
           {health?.model && <small>{health.model}</small>}
-          {health?.timeoutMs && <small>超时 {Math.round(health.timeoutMs / 1000)}s 自动兜底</small>}
         </div>
         <label className="ai-toggle">
           <input
@@ -62,8 +61,7 @@ export default function AskView({ entriesById, sourcesById, onSourceSelect, onEn
             disabled={health?.mode !== "ai-ready"}
             onChange={(event) => setUseAi(event.target.checked)}
           />
-          <span>AI 增强</span>
-          <small>{useAi ? "调用硅基流动生成" : "快速模板查询"}</small>
+          <span>AI 搜索</span>
         </label>
 
         <form
@@ -87,21 +85,6 @@ export default function AskView({ entriesById, sourcesById, onSourceSelect, onEn
             </button>
           </div>
         </form>
-
-        <div className="prompt-grid">
-          {demoQuestions.map((question) => (
-            <button
-              key={question.query}
-              type="button"
-              onClick={() => {
-                setQuery(question.query);
-                void runAsk(question.query, !useAi);
-              }}
-            >
-              {question.query}
-            </button>
-          ))}
-        </div>
       </section>
 
       <section className="answer-panel">
@@ -123,6 +106,7 @@ export default function AskView({ entriesById, sourcesById, onSourceSelect, onEn
               setQuery(prompt);
               void runAsk(prompt, !useAi);
             }}
+            onImageOpen={onImageOpen}
           />
         )}
       </section>

@@ -1,10 +1,10 @@
-# 龙潭活档案 Longtan Living Archive
+# 龙潭拾年策展 Longtan Decade Curation
 
-将龙潭十年文字、图片与活动资料转化为可追溯、可对话、可视化的古镇知识库。
+将龙潭十年文字、图片与活动资料转化为可追溯、可对话、可视化的古镇策展系统。
 
 ## What It Does
 
-Longtan Living Archive is an AI-assisted archive workspace for a historic town dataset. It turns local documents, HTML articles, PDFs and images into:
+Longtan Decade Curation is an AI-assisted archive workspace for a historic town dataset. It turns local documents, HTML articles, PDFs and images into:
 
 - Ask Longtan: query a person, space, event or theme and get a grounded result card.
 - Wiki entries: curated people, spaces, events and themes with sources and images.

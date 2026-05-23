@@ -5,6 +5,7 @@ interface WikiViewProps {
   selectedId?: string;
   onEntrySelect: (entryId: string) => void;
   onSourceSelect: (sourceId: string) => void;
+  onImageOpen: (image: { src: string; alt: string }) => void;
 }
 
 const TYPE_LABEL = {
@@ -14,7 +15,7 @@ const TYPE_LABEL = {
   theme: "主题"
 };
 
-export default function WikiView({ entries, selectedId, onEntrySelect, onSourceSelect }: WikiViewProps) {
+export default function WikiView({ entries, selectedId, onEntrySelect, onSourceSelect, onImageOpen }: WikiViewProps) {
   const selected = entries.find((entry) => entry.id === selectedId) || entries[0];
 
   return (
@@ -54,7 +55,15 @@ export default function WikiView({ entries, selectedId, onEntrySelect, onSourceS
         {selected.images.length > 0 && (
           <div className="wiki-image-band">
             {selected.images.slice(0, 4).map((image) => (
-              <img src={image} alt={`${selected.title}相关图片`} key={image} loading="lazy" />
+              <button
+                className="image-open-button"
+                key={image}
+                type="button"
+                aria-label={`查看大图：${selected.title}相关图片`}
+                onClick={() => onImageOpen({ src: image, alt: `${selected.title}相关图片` })}
+              >
+                <img src={image} alt={`${selected.title}相关图片`} loading="lazy" />
+              </button>
             ))}
           </div>
         )}

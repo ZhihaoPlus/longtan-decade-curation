@@ -71,9 +71,12 @@ export async function callOpenAI({ apiKey, baseUrl, model, query, context, timeo
     {
       role: "system",
       content: [
-        "你是“龙潭活档案”的资料助理。",
+        "你是“龙潭拾年策展”的资料助理。",
         "只能基于提供的 Longtan archive context 回答，不要引入上下文外的事实。",
         "必须返回严格 JSON，不要 Markdown，不要代码块。",
+        "answerTitle 和 answer 必须是给普通观众看的中文纯文本：不要使用 Markdown 加粗、项目符号、代码格式。",
+        "不要在 answerTitle 或 answer 中写出 /assets 路径、sourceId、imageIds、sourceIds、relatedEntryIds、textPreview 等内部字段。",
+        "图片和来源只能通过 imageIds 与 sourceIds 字段返回，不要把它们写进正文。",
         "JSON keys: answerTitle, answer, resultType, relatedEntryIds, sourceIds, imageIds, suggestedOutputs.",
         "suggestedOutputs 是数组，每项包含 id, label, description, outputType.",
         "如果证据不足，在 answer 中明确说明。"

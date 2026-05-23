@@ -4,19 +4,19 @@ function outputSuggestions(type) {
       {
         id: "bio",
         label: "人物小传",
-        description: "生成适合展陈和公众号的 150 字人物介绍。",
+        description: "整理成 150 字展陈人物介绍。",
         outputType: "bio"
       },
       {
         id: "guide",
         label: "导览讲解词",
-        description: "生成 30 秒口播，适合现场讲解。",
+        description: "整理一段 30 秒现场口播。",
         outputType: "guide_script"
       },
       {
         id: "relation",
         label: "关系摘要",
-        description: "解释这个人与空间、事件和主题的连接。",
+        description: "查看这个人与空间、事件和主题的连接。",
         outputType: "relation_summary"
       }
     ];
@@ -27,13 +27,13 @@ function outputSuggestions(type) {
       {
         id: "guide",
         label: "空间导览词",
-        description: "生成适合参观动线的讲解词。",
+        description: "整理成参观动线里的讲解词。",
         outputType: "guide_script"
       },
       {
         id: "relation",
         label: "关系摘要",
-        description: "解释空间连接的人物与事件。",
+        description: "查看空间连接的人物与事件。",
         outputType: "relation_summary"
       },
       {
@@ -50,13 +50,13 @@ function outputSuggestions(type) {
       {
         id: "recap",
         label: "活动复盘",
-        description: "生成适合展示的事件摘要。",
+        description: "整理成可展示的事件摘要。",
         outputType: "relation_summary"
       },
       {
         id: "guide",
         label: "现场讲解词",
-        description: "生成 30 秒活动讲解。",
+        description: "整理一段 30 秒活动讲解。",
         outputType: "guide_script"
       }
     ];
@@ -66,19 +66,19 @@ function outputSuggestions(type) {
     {
       id: "summary",
       label: "关系摘要",
-      description: "生成该主题下人物、空间与事件的关系说明。",
+      description: "查看主题下人物、空间与事件的连接。",
       outputType: "relation_summary"
     },
     {
       id: "route",
       label: "主题路线",
-      description: "根据相关条目生成参观路线。",
+      description: "把相关条目串成一条参观路线。",
       outputType: "route"
     },
     {
       id: "style",
       label: "展陈文案",
-      description: "生成适合大屏展示的主题文案。",
+      description: "整理成适合大屏展示的主题文案。",
       outputType: "style_summary"
     }
   ];

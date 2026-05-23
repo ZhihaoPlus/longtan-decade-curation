@@ -26,13 +26,26 @@ function asArray(value) {
   return Array.isArray(value) ? value.filter(Boolean) : [];
 }
 
+export function sanitizeAiAnswer(value) {
+  return String(value || "")
+    .replace(/\*\*/g, "")
+    .replace(/`{1,3}/g, "")
+    .replace(/\/assets\/[^\s，。；、)）]+/g, "")
+    .replace(/\bsource-[a-z0-9-]+\b/gi, "")
+    .replace(/\b(?:textPreview|imageIds|sourceIds|relatedEntryIds)\b/gi, "")
+    .replace(/\s+([，。；：、])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/([，。；：、])\1+/g, "$1")
+    .trim();
+}
+
 function normalizeAiResult(query, aiResult, context) {
   const primary = context.entries[0];
   return {
     mode: "ai",
     query,
-    answerTitle: String(aiResult.answerTitle || primary?.title || "龙潭资料回答"),
-    answer: String(aiResult.answer || primary?.summary || ""),
+    answerTitle: sanitizeAiAnswer(aiResult.answerTitle || primary?.title || "龙潭资料回答"),
+    answer: sanitizeAiAnswer(aiResult.answer || primary?.summary || ""),
     resultType: aiResult.resultType || primary?.type || "mixed",
     relatedEntryIds: asArray(aiResult.relatedEntryIds).length
       ? asArray(aiResult.relatedEntryIds)
@@ -107,7 +120,7 @@ export function createApp() {
   app.get("/api/health", (_request, response) => {
     response.json({
       ok: true,
-      service: "longtan-living-archive",
+      service: "longtan-decade-curation",
       mode: process.env.OPENAI_API_KEY ? "ai-ready" : "template-ready",
       model: process.env.OPENAI_MODEL || null,
       timeoutMs: aiTimeoutMs()
@@ -164,7 +177,7 @@ export function createApp() {
 export function startServer(port = Number(process.env.PORT || DEFAULT_PORT)) {
   const app = createApp();
   return app.listen(port, "127.0.0.1", () => {
-    console.log(`Longtan Living Archive running on http://127.0.0.1:${port}`);
+    console.log(`Longtan Decade Curation running on http://127.0.0.1:${port}`);
   });
 }
 

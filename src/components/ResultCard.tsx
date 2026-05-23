@@ -8,6 +8,7 @@ interface ResultCardProps {
   onSourceSelect: (sourceId: string) => void;
   onEntrySelect: (entryId: string) => void;
   onOutputRequest: (prompt: string) => void;
+  onImageOpen: (image: { src: string; alt: string }) => void;
 }
 
 const TYPE_LABEL = {
@@ -23,7 +24,8 @@ export default function ResultCard({
   sourcesById,
   onSourceSelect,
   onEntrySelect,
-  onOutputRequest
+  onOutputRequest,
+  onImageOpen
 }: ResultCardProps) {
   const relatedEntries = result.relatedEntryIds.map((id) => entriesById[id]).filter(Boolean);
   const sources = result.sourceIds.map((id) => sourcesById[id]).filter(Boolean);
@@ -48,7 +50,15 @@ export default function ResultCard({
           </h3>
           <div className="image-grid">
             {result.imageIds.map((image) => (
-              <img key={image} src={image} alt="龙潭资料图片" loading="lazy" />
+              <button
+                className="image-open-button"
+                key={image}
+                type="button"
+                aria-label="查看大图：龙潭资料图片"
+                onClick={() => onImageOpen({ src: image, alt: "龙潭资料图片" })}
+              >
+                <img src={image} alt="龙潭资料图片" loading="lazy" />
+              </button>
             ))}
           </div>
         </section>
