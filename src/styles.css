@@ -213,6 +213,55 @@ p {
   font-size: 34px;
 }
 
+.api-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 22px;
+}
+
+.api-status-row small,
+.api-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  background: rgba(245, 239, 227, 0.035);
+  font-size: 12px;
+}
+
+.api-status.is-ai {
+  color: var(--water);
+  border-color: rgba(143, 199, 193, 0.42);
+}
+
+.ai-toggle {
+  display: grid;
+  grid-template-columns: 18px auto 1fr;
+  gap: 10px;
+  align-items: center;
+  min-height: 42px;
+  margin-bottom: 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: rgba(245, 239, 227, 0.035);
+  color: var(--ink);
+}
+
+.ai-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold);
+}
+
+.ai-toggle small {
+  justify-self: end;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .ask-box label {
   display: block;
   margin-bottom: 10px;

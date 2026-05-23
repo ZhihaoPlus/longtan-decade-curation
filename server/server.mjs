@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import cors from "cors";
 import express from "express";
+import "./env.mjs";
 import { wikiEntries } from "../src/data/wikiEntries.mjs";
 import { callOpenAI } from "./openaiClient.mjs";
 import { retrieveContext } from "./retrieval.mjs";
@@ -46,6 +47,11 @@ function normalizeAiResult(query, aiResult, context) {
   };
 }
 
+function aiTimeoutMs() {
+  const parsed = Number(process.env.OPENAI_TIMEOUT_MS || 45000);
+  return Number.isFinite(parsed) && parsed > 1000 ? parsed : 45000;
+}
+
 export async function loadSources() {
   return readJsonFile(SOURCES_FILE, []);
 }
@@ -57,25 +63,30 @@ export async function answerQuestion(
     sources,
     apiKey = process.env.OPENAI_API_KEY,
     baseUrl = process.env.OPENAI_BASE_URL,
-    model = process.env.OPENAI_MODEL
+    model = process.env.OPENAI_MODEL,
+    forceTemplate = false
   } = {}
 ) {
   const cleanQuery = String(query || "").trim();
   const sourceRecords = sources || (await loadSources());
-  const context = retrieveContext(cleanQuery, entries, sourceRecords);
+  const context = retrieveContext(cleanQuery, entries, sourceRecords, {
+    entryLimit: 4,
+    sourceLimit: 6
+  });
 
   if (!cleanQuery) {
     return buildTemplateAnswer(cleanQuery, { entries: [], sources: [] });
   }
 
-  if (apiKey) {
+  if (!forceTemplate && apiKey) {
     try {
       const aiResult = await callOpenAI({
         apiKey,
         baseUrl,
         model,
         query: cleanQuery,
-        context
+        context,
+        timeoutMs: aiTimeoutMs()
       });
       if (aiResult) {
         return normalizeAiResult(cleanQuery, aiResult, context);
@@ -97,7 +108,9 @@ export function createApp() {
     response.json({
       ok: true,
       service: "longtan-living-archive",
-      mode: process.env.OPENAI_API_KEY ? "ai-ready" : "template-ready"
+      mode: process.env.OPENAI_API_KEY ? "ai-ready" : "template-ready",
+      model: process.env.OPENAI_MODEL || null,
+      timeoutMs: aiTimeoutMs()
     });
   });
 
@@ -128,7 +141,9 @@ export function createApp() {
 
   app.post("/api/ask", async (request, response) => {
     try {
-      const result = await answerQuestion(request.body?.query);
+      const result = await answerQuestion(request.body?.query, {
+        forceTemplate: Boolean(request.body?.forceTemplate)
+      });
       response.json(result);
     } catch (error) {
       response.status(500).json({

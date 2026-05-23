@@ -1,12 +1,15 @@
 import type { AskLongtanResult, SourceIndexRecord } from "../data/types";
 
-export async function askLongtan(query: string): Promise<AskLongtanResult> {
+export async function askLongtan(
+  query: string,
+  options: { forceTemplate?: boolean } = {}
+): Promise<AskLongtanResult> {
   const response = await fetch("/api/ask", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ query })
+    body: JSON.stringify({ query, forceTemplate: Boolean(options.forceTemplate) })
   });
 
   if (!response.ok) {
@@ -25,4 +28,22 @@ export async function fetchSourceIndex(): Promise<SourceIndexRecord[]> {
     return payload.sources || [];
   }
   return response.json() as Promise<SourceIndexRecord[]>;
+}
+
+export interface ApiHealth {
+  ok: boolean;
+  service: string;
+  mode: "ai-ready" | "template-ready";
+  model: string | null;
+  timeoutMs: number;
+}
+
+export async function fetchApiHealth(): Promise<ApiHealth | null> {
+  try {
+    const response = await fetch("/api/health");
+    if (!response.ok) return null;
+    return response.json() as Promise<ApiHealth>;
+  } catch {
+    return null;
+  }
 }

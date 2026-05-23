@@ -35,6 +35,17 @@ describe("ask api core", () => {
     expect(result.sourceIds).toContain("source-qixiangju-docx");
   });
 
+  it("can force template mode even when an api key exists", async () => {
+    const result = await answerQuestion("王青是谁", {
+      entries,
+      sources,
+      apiKey: "test-key",
+      forceTemplate: true
+    });
+    expect(result.mode).toBe("template");
+    expect(result.answerTitle).toContain("王青");
+  });
+
   it("exposes an express app with health route", async () => {
     const app = createApp();
     const routes = app._router.stack

@@ -33,15 +33,13 @@ Optional AI mode:
 
 ```powershell
 $env:OPENAI_API_KEY="your_api_key"
+$env:OPENAI_BASE_URL="https://api.siliconflow.cn/v1"
 $env:OPENAI_MODEL="gpt-4.1-mini"
+$env:OPENAI_TIMEOUT_MS="45000"
 npm run server
 ```
 
-For OpenAI-compatible providers, also set:
-
-```powershell
-$env:OPENAI_BASE_URL="https://your-provider.example/v1"
-```
+For the current SiliconFlow setup, use `OPENAI_MODEL=Pro/moonshotai/Kimi-K2.6`.
 
 ## Development
 

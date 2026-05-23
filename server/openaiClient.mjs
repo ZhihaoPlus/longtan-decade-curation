@@ -10,19 +10,39 @@ function extractJson(content) {
   return JSON.parse(candidate.slice(start, end + 1));
 }
 
-export async function callOpenAI({ apiKey, baseUrl, model, query, context }) {
+async function postChatCompletion(endpoint, apiKey, body, timeoutMs) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function callOpenAI({ apiKey, baseUrl, model, query, context, timeoutMs = 45000 }) {
   if (!apiKey) return null;
 
-  const endpoint = `${baseUrl || "https://api.openai.com/v1"}/chat/completions`;
+  const root = String(baseUrl || "https://api.openai.com/v1").replace(/\/+$/, "");
+  const endpoint = `${root}/chat/completions`;
   const messages = [
     {
       role: "system",
       content: [
-        "You are Longtan Living Archive, a source-grounded archive assistant.",
-        "Answer only from the provided Longtan archive context.",
-        "Return strict JSON with keys: answerTitle, answer, resultType, relatedEntryIds, sourceIds, imageIds, suggestedOutputs.",
-        "suggestedOutputs must be an array of objects with id, label, description, outputType.",
-        "If evidence is weak, say so in the answer."
+        "你是“龙潭活档案”的资料助理。",
+        "只能基于提供的 Longtan archive context 回答，不要引入上下文外的事实。",
+        "必须返回严格 JSON，不要 Markdown，不要代码块。",
+        "JSON keys: answerTitle, answer, resultType, relatedEntryIds, sourceIds, imageIds, suggestedOutputs.",
+        "suggestedOutputs 是数组，每项包含 id, label, description, outputType.",
+        "如果证据不足，在 answer 中明确说明。"
       ].join(" ")
     },
     {
@@ -31,22 +51,36 @@ export async function callOpenAI({ apiKey, baseUrl, model, query, context }) {
     }
   ];
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
-      model: model || "gpt-4.1-mini",
-      temperature: 0.25,
-      response_format: { type: "json_object" },
-      messages
-    })
-  });
+  const body = {
+    model: model || "gpt-4.1-mini",
+    temperature: 0.2,
+    max_tokens: 1200,
+    response_format: { type: "json_object" },
+    messages
+  };
+
+  let response = await postChatCompletion(endpoint, apiKey, body, timeoutMs);
 
   if (!response.ok) {
     const body = await response.text();
+    if (body.toLowerCase().includes("response_format")) {
+      response = await postChatCompletion(
+        endpoint,
+        apiKey,
+        {
+          model: model || "gpt-4.1-mini",
+          temperature: 0.2,
+          max_tokens: 1200,
+          messages
+        },
+        timeoutMs
+      );
+      if (response.ok) {
+        const payload = await response.json();
+        const content = payload.choices?.[0]?.message?.content;
+        return extractJson(content);
+      }
+    }
     throw new Error(`OpenAI request failed: ${response.status} ${body.slice(0, 160)}`);
   }
 
