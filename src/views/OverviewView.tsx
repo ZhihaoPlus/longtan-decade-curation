@@ -3,15 +3,18 @@ import type { WikiEntry } from "../data/types";
 
 interface OverviewViewProps {
   entries: WikiEntry[];
+  sourceCount: number;
   selectedId?: string;
   onEntrySelect: (entryId: string) => void;
 }
 
-export default function OverviewView({ entries, selectedId, onEntrySelect }: OverviewViewProps) {
+export default function OverviewView({ entries, sourceCount, selectedId, onEntrySelect }: OverviewViewProps) {
   const people = entries.filter((entry) => entry.type === "person").length;
   const spaces = entries.filter((entry) => entry.type === "space").length;
   const events = entries.filter((entry) => entry.type === "event").length;
-  const sources = entries.reduce((count, entry) => count + entry.sources.length, 0);
+  const linkedSources = new Set(
+    entries.flatMap((entry) => entry.sources.map((source) => source.sourceId))
+  ).size;
 
   return (
     <div className="overview-layout">
@@ -48,9 +51,21 @@ export default function OverviewView({ entries, selectedId, onEntrySelect }: Ove
           <span>事件</span>
         </div>
         <div>
-          <strong>{sources}</strong>
-          <span>人工证据</span>
+          <strong>{linkedSources}</strong>
+          <span>已关联来源</span>
         </div>
+        <div>
+          <strong>{sourceCount}</strong>
+          <span>来源索引</span>
+        </div>
+      </section>
+
+      <section className="archive-note">
+        <strong>说明</strong>
+        <span>
+          Wiki 条目是为演示和讲述手工整理的核心档案层；来源索引来自脚本扫描资料目录，当前包含可检索的文档、网页、PDF 和图片记录。
+          “已关联来源”表示已被核心 Wiki 条目引用、可在结果卡中点击查看的证据。
+        </span>
       </section>
 
       <section className="graph-section">

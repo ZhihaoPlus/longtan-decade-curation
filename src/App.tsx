@@ -98,7 +98,12 @@ export default function App() {
           />
         )}
         {activeView === "overview" && (
-          <OverviewView entries={wikiEntries} selectedId={selectedEntryId} onEntrySelect={selectEntry} />
+          <OverviewView
+            entries={wikiEntries}
+            sourceCount={sources.length}
+            selectedId={selectedEntryId}
+            onEntrySelect={selectEntry}
+          />
         )}
         {activeView === "wiki" && (
           <WikiView

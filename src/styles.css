@@ -463,7 +463,7 @@ p {
 
 .stat-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   border: 1px solid var(--line);
   background: rgba(23, 24, 17, 0.72);
 }
@@ -487,6 +487,21 @@ p {
 
 .stat-grid span {
   color: var(--muted);
+}
+
+.archive-note {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  background: rgba(245, 239, 227, 0.035);
+  color: #dfd6c5;
+  line-height: 1.7;
+}
+
+.archive-note strong {
+  color: var(--gold);
 }
 
 .section-heading {
