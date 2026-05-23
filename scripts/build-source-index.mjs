@@ -143,7 +143,7 @@ async function main() {
       filename,
       type,
       title: filename.replace(/\.[^.]+$/, ""),
-      textPreview: compact(rawText || filename),
+      textPreview: compact(rawText) || filename,
       years: yearsFrom(searchableText),
       keywords: keywordsFrom(searchableText),
       relatedEntryIds: relatedEntryIdsFor(searchableText, relativePath)
