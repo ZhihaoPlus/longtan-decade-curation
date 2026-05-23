@@ -10,6 +10,34 @@ function extractJson(content) {
   return JSON.parse(candidate.slice(start, end + 1));
 }
 
+function compactContext(context) {
+  return {
+    entries: (context.entries || []).slice(0, 3).map((entry) => ({
+      id: entry.id,
+      type: entry.type,
+      title: entry.title,
+      summary: entry.summary,
+      body: String(entry.body || "").slice(0, 320),
+      images: entry.images || [],
+      sources: (entry.sources || []).map((source) => ({
+        sourceId: source.sourceId,
+        type: source.type,
+        note: source.note
+      })),
+      relations: (entry.relations || []).map((relation) => ({
+        targetId: relation.targetId,
+        evidence: relation.evidence
+      }))
+    })),
+    sources: (context.sources || []).slice(0, 4).map((source) => ({
+      id: source.id,
+      title: source.title,
+      type: source.type,
+      textPreview: String(source.textPreview || "").slice(0, 180)
+    }))
+  };
+}
+
 async function postChatCompletion(endpoint, apiKey, body, timeoutMs) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
@@ -33,6 +61,12 @@ export async function callOpenAI({ apiKey, baseUrl, model, query, context, timeo
 
   const root = String(baseUrl || "https://api.openai.com/v1").replace(/\/+$/, "");
   const endpoint = `${root}/chat/completions`;
+  const enableThinkingSetting = process.env.OPENAI_ENABLE_THINKING;
+  const shouldDisableThinking =
+    enableThinkingSetting === "false" ||
+    (!enableThinkingSetting && root.toLowerCase().includes("siliconflow"));
+  const maxTokens = Number(process.env.OPENAI_MAX_TOKENS || 600);
+  const contextForModel = compactContext(context || {});
   const messages = [
     {
       role: "system",
@@ -47,16 +81,17 @@ export async function callOpenAI({ apiKey, baseUrl, model, query, context, timeo
     },
     {
       role: "user",
-      content: JSON.stringify({ query, context }, null, 2)
+      content: JSON.stringify({ query, context: contextForModel })
     }
   ];
 
   const body = {
     model: model || "gpt-4.1-mini",
     temperature: 0.2,
-    max_tokens: 1200,
+    max_tokens: Number.isFinite(maxTokens) ? maxTokens : 600,
     response_format: { type: "json_object" },
-    messages
+    messages,
+    ...(shouldDisableThinking ? { enable_thinking: false } : {})
   };
 
   let response = await postChatCompletion(endpoint, apiKey, body, timeoutMs);
@@ -70,8 +105,9 @@ export async function callOpenAI({ apiKey, baseUrl, model, query, context, timeo
         {
           model: model || "gpt-4.1-mini",
           temperature: 0.2,
-          max_tokens: 1200,
-          messages
+          max_tokens: Number.isFinite(maxTokens) ? maxTokens : 600,
+          messages,
+          ...(shouldDisableThinking ? { enable_thinking: false } : {})
         },
         timeoutMs
       );
